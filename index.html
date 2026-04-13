@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Professional calculator for predicting heat rise in polyurethane foams">
+    <meta name="author" content="Said El Khezraji">
+    <title>PU Heat Rise Calculator - Thermal Safety Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1e40af;
+            --primary-light: #3b82f6;
+            --primary-dark: #1e3a8a;
+            --accent: #0891b2;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --bg: #f8fafc;
+            --bg-secondary: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 24px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .navbar-brand {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .navbar-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: color 0.2s;
+        }
+
+        .navbar-links a:hover,
+        .navbar-links a.active {
+            color: var(--primary);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 8px;
+            padding: 32px 40px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.95;
+            font-weight: 400;
+            line-height: 1.5;
+        }
+
+        .ai-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .toolbar input {
+            flex: 1;
+            min-width: 250px;
+            padding: 10px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .toolbar input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #047857;
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg);
+        }
+
+        .btn-ai {
+            background: var(--accent);
+            color: white;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+        }
+
+        .btn-ai:hover {
+            background: #0e7490;
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            padding: 6px 12px;
+            font-size: 0.75rem;
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Panels */
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .panel-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .section-title {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 20px 0 12px 0;
+            padding-left: 12px;
+            border-left: 3px solid var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Tables */
+        .component-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 12px;
+            background: var(--bg-card);
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            font-size: 0.8125rem;
+        }
+
+        .component-table thead {
+            background: var(--bg-secondary);
+        }
+
+        .component-table th {
+            color: var(--text-primary);
+            padding: 10px 8px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .component-table td {
+            padding: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .component-table tbody tr:hover {
+            background: var(--bg);
+        }
+
+        .component-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .component-table input,
+        .component-table select {
+            width: 100%;
+            padding: 6px 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-primary);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .component-table input:focus,
+        .component-table select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(30, 64, 175, 0.1);
+        }
+
+        /* Risk Cards */
+        .risk-card {
+            padding: 24px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .risk-safe {
+            border-color: var(--success);
+            background: #f0fdf4;
+            color: #065f46;
+        }
+
+        .risk-moderate {
+            border-color: var(--warning);
+            background: #fffbeb;
+            color: #92400e;
+        }
+
+        .risk-high {
+            border-color: var(--danger);
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .risk-critical {
+            border-color: #991b1b;
+            background: #fef2f2;
+            color: #7f1d1d;
+        }
+
+        .risk-card h3 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .risk-card p {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-box .label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-box .value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .stat-box .unit {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* Calculation Steps */
+        .calculation-step {
+            background: var(--bg);
+            padding: 10px 14px;
+            margin: 8px 0;
+            border-radius: 4px;
+            border-left: 3px solid var(--primary);
+            font-family: 'Courier New', monospace;
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: var(--text-muted);
+        }
+
+        .empty-state h3 {
+            font-size: 1.125rem;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 24px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .footer p {
+            color: var(--text-muted);
+            font-size: 0.8125rem;
+            margin: 4px 0;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* About Page */
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        .about-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .about-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 32px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .about-section h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--primary);
+        }
+
+        .about-section p {
+            font-size: 0.9375rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .author-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .author-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 20px;
+            transition: all 0.2s;
+        }
+
+        .author-card:hover {
+            box-shadow: var(--shadow);
+            border-color: var(--primary);
+        }
+
+        .author-card h4 {
+            font-size: 1.125rem;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .author-card .affiliation {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .author-card .email a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.8125rem;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            margin-top: 20px;
+            padding: 12px;
+            font-size: 0.9375rem;
+        }
+
+        .details-table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: var(--bg-card);
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            font-size: 0.8125rem;
+        }
+
+        .details-table th {
+            background: var(--bg-secondary);
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .details-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .details-table tbody tr:hover {
+            background: var(--bg);
+        }
+
+        .details-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .scroll-container {
+            max-height: 700px;
+            overflow-y: auto;
+        }
+
+        .contact-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 6px;
+            padding: 16px;
+            margin-top: 20px;
+        }
+
+        .contact-box p {
+            color: var(--primary-dark);
+            font-size: 0.875rem;
+            margin: 4px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <div class="navbar-brand">PU Heat Rise Calculator</div>
+            <div class="navbar-links">
+                <a href="#" class="nav-link active" data-page="home">Home</a>
+                <a href="#" class="nav-link" data-page="about">About</a>
+                <a href="#" class="nav-link" data-page="contact">Contact</a>
+            </div>
+        </nav>
+
+        <!-- HOME PAGE -->
+        <div id="home" class="page-content active">
+            <div class="header">
+                <h1>PU Heat Rise Calculator<span class="ai-badge">AI-Powered</span></h1>
+                <p>Professional tool for predictive modeling of exothermic heat rise in one-component polyurethane foam systems</p>
+            </div>
+
+            <div class="toolbar">
+                <input type="text" id="formulationName" placeholder="Formulation Name">
+                <button class="btn btn-success" onclick="saveFormulation()">Save</button>
+                <button class="btn btn-secondary" onclick="toggleSavedFormulations()">Load</button>
+                <button class="btn btn-secondary" onclick="clearFormulation()">Clear</button>
+            </div>
+
+            <div class="saved-formulations" id="savedFormulations" style="display: none;">
+                <div class="panel">
+                    <h3 class="section-title">Saved Formulations</h3>
+                    <div id="savedList"></div>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Formulation Input</h2>
+                    </div>
+
+                    <h3 class="section-title">Polyols & Chain Extenders</h3>
+                    <div class="table-wrapper">
+                        <table class="component-table" id="productTable">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Weight (g)</th>
+                                    <th>MW</th>
+                                    <th>Cp</th>
+                                    <th>SMILES</th>
+                                    <th>AI</th>
+                                    <th>×</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productBody"></tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top: 12px;">
+                        <button class="btn btn-secondary" onclick="addProduct()">+ Add Product</button>
+                    </div>
+
+                    <h3 class="section-title">Isocyanate</h3>
+                    <div class="table-wrapper">
+                        <table class="component-table" id="isocyanateTable">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Weight (g)</th>
+                                    <th>MW</th>
+                                    <th>Cp</th>
+                                    <th>SMILES</th>
+                                    <th>AI</th>
+                                    <th>×</th>
+                                </tr>
+                            </thead>
+                            <tbody id="isocyanateBody"></tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top: 12px;">
+                        <button class="btn btn-secondary" onclick="addIsocyanate()">+ Add Isocyanate</button>
+                    </div>
+
+                    <h3 class="section-title">Blowing Agent</h3>
+                    <div class="table-wrapper">
+                        <table class="component-table" id="gasTable">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Weight (g)</th>
+                                    <th>MW</th>
+                                    <th>Cp</th>
+                                    <th>SMILES</th>
+                                    <th>AI</th>
+                                    <th>×</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gasBody"></tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top: 12px;">
+                        <button class="btn btn-secondary" onclick="addGas()">+ Add Blowing Agent</button>
+                    </div>
+
+                    <h3 class="section-title">Other Components</h3>
+                    <div class="table-wrapper">
+                        <table class="component-table" id="otherTable">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Weight (g)</th>
+                                    <th>MW</th>
+                                    <th>Cp</th>
+                                    <th>SMILES</th>
+                                    <th>AI</th>
+                                    <th>×</th>
+                                </tr>
+                            </thead>
+                            <tbody id="otherBody"></tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top: 12px;">
+                        <button class="btn btn-secondary" onclick="addOther()">+ Add Component</button>
+                    </div>
+
+                    <button class="btn btn-primary calculate-btn" onclick="calculate()">
+                        Calculate Temperature Rise
+                    </button>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Results</h2>
+                    </div>
+                    
+                    <div id="resultsContent" class="scroll-container">
+                        <div class="empty-state">
+                            <h3>Ready for Analysis</h3>
+                            <p>Enter formulation components and calculate</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABOUT PAGE -->
+        <div id="about" class="page-content">
+            <div class="about-container">
+                <div class="header">
+                    <h1>About This Research</h1>
+                    <p>Computational-experimental framework for thermal safety analysis</p>
+                </div>
+
+                <div class="about-section">
+                    <h2>Research Publication</h2>
+                    <p><strong>Title:</strong> Predictive Modeling of Heat Rise in One-Component Spray Polyurethane Foams: A Combined Computational and Experimental Study</p>
+                    <p><strong>Status:</strong> Manuscript Under Peer Review</p>
+                </div>
+
+                <div class="about-section">
+                    <h2>Authors</h2>
+                    <div class="author-grid">
+                        <div class="author-card">
+                            <h4>Said El Khezraji</h4>
+                            <p class="affiliation">Corresponding Author<br>IMED-Lab, Cadi Ayyad University</p>
+                            <p class="email">📧 <a href="mailto:Saidelkhezraji@gmail.com">Saidelkhezraji@gmail.com</a></p>
+                        </div>
+                        <div class="author-card">
+                            <h4>Mohamed Elguif</h4>
+                            <p class="affiliation">IMED-Lab, Cadi Ayyad University</p>
+                        </div>
+                        <div class="author-card">
+                            <h4>Jamal Chabbi</h4>
+                            <p class="affiliation">IMED-Lab, Cadi Ayyad University</p>
+                        </div>
+                        <div class="author-card">
+                            <h4>Rana Mohie Eldin</h4>
+                            <p class="affiliation">Washington University<br>Saint Louis, Missouri, USA</p>
+                        </div>
+                        <div class="author-card">
+                            <h4>Mohammed Lahcini</h4>
+                            <p class="affiliation">IMED-Lab, Cadi Ayyad University<br>Mohammed VI Polytechnic University</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="about-section">
+                    <h2>Methodology</h2>
+                    <p>This tool implements a validated four-step computational algorithm combined with Joback group contribution method for AI-powered specific heat capacity estimation.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTACT PAGE -->
+        <div id="contact" class="page-content">
+            <div class="about-container">
+                <div class="header">
+                    <h1>Contact Information</h1>
+                    <p>Get in touch for more information about this research tool</p>
+                </div>
+
+                <div class="about-section">
+                    <h2>Research Inquiries</h2>
+                    <p>For questions about the research methodology, collaboration opportunities, or technical support, please contact:</p>
+                    
+                    <div class="contact-box">
+                        <p><strong>Corresponding Author:</strong> Said El Khezraji</p>
+                        <p><strong>Email:</strong> <a href="mailto:Saidelkhezraji@gmail.com">Saidelkhezraji@gmail.com</a></p>
+                        <p><strong>Affiliation:</strong> IMED-Lab, Faculty of Sciences and Techniques, Cadi Ayyad University</p>
+                        <p><strong>Location:</strong> Marrakech, Morocco</p>
+                    </div>
+                </div>
+
+                <div class="about-section">
+                    <h2>Institutional Affiliations</h2>
+                    <p><strong>IMED-Lab</strong><br>
+                    Faculty of Sciences and Techniques<br>
+                    Cadi Ayyad University<br>
+                    Avenue Abdelkrim Elkhattabi, B.P 549<br>
+                    Marrakech 40000, Morocco</p>
+
+                    <p style="margin-top: 16px;"><strong>Mohammed VI Polytechnic University</strong><br>
+                    Lot 660, Hay Moulay Rachid<br>
+                    Ben Guerir 43150, Morocco</p>
+                </div>
+
+                <div class="about-section">
+                    <h2>How We Can Help</h2>
+                    <p>• <strong>Technical Support:</strong> Assistance with using the calculator and interpreting results</p>
+                    <p>• <strong>Research Collaboration:</strong> Opportunities to collaborate on polyurethane safety research</p>
+                    <p>• <strong>Custom Applications:</strong> Tailored versions of the tool for specific industrial needs</p>
+                    <p>• <strong>Training:</strong> Workshops and training sessions on thermal safety analysis</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>PU Heat Rise Calculator</strong> | Version 1.0.0 | MIT License</p>
+            <p>© 2025 Said El Khezraji, Mohamed Elguif, Jamal Chabbi, Rana Mohie Eldin, Mohammed Lahcini</p>
+            <p>IMED-Lab, Cadi Ayyad University | Mohammed VI Polytechnic University</p>
+        </div>
+    </div>
+
+    <script>
+        // Navigation
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const page = link.dataset.page;
+                document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                document.getElementById(page).classList.add('active');
+                link.classList.add('active');
+                window.scrollTo(0, 0);
+            });
+        });
+
+        let productCount = 0, isocyanateCount = 0, gasCount = 0, otherCount = 0;
+
+        const componentDB = {
+            "lupranate m20": { cp: 1.40, mw: 250, smiles: "O=C=Nc1ccc(Cc2ccc(N=C=O)cc2)cc1" },
+            "lupranol 1200": { cp: 1.80, mw: 1200, smiles: "CC(C)OCCOCCOC" },
+            "glycerine": { cp: 2.43, mw: 92.09, smiles: "C(C(CO)O)O" },
+            "glycerol": { cp: 2.43, mw: 92.09, smiles: "C(C(CO)O)O" },
+            "tdcp": { cp: 1.30, mw: 430.9, smiles: "C(C(CCl)Cl)OP(=O)(OCC(CCl)Cl)OCC(CCl)Cl" },
+            "dmdee": { cp: 1.70, mw: 176.25, smiles: "CN(C)CCOCCN(C)C" },
+            "stannous octoate": { cp: 0.90, mw: 405.1, smiles: "[Sn+2]" },
+            "tegostab b8404": { cp: 1.50, mw: 1000, smiles: "CCCCOC" },
+            "hfc-152a": { cp: 1.20, mw: 66.05, smiles: "CC(F)F" },
+            "ethylene glycol": { cp: 2.38, mw: 62.07, smiles: "OCCO" },
+            "water": { cp: 4.18, mw: 18.02, smiles: "O" }
+        };
+
+        const jobaCkGroups = {
+            "CH3": { a: 19.5, b: 0.052, c: -0.000014, d: 1.6e-9 },
+            "CH2": { a: 11.8, b: 0.045, c: -0.000013, d: 1.5e-9 },
+            "CH": { a: 2.8, b: 0.038, c: -0.000011, d: 1.4e-9 },
+            "C": { a: -6.6, b: 0.030, c: -0.000008, d: 1.0e-9 },
+            "OH": { a: 25.0, b: 0.015, c: -0.000003, d: 0 },
+            "O": { a: 10.0, b: 0.020, c: -0.000005, d: 0 },
+            "CO": { a: 30.0, b: 0.018, c: -0.000004, d: 0 },
+            "COO": { a: 35.0, b: 0.025, c: -0.000005, d: 0 },
+            "NH2": { a: 24.0, b: 0.030, c: -0.000006, d: 0 },
+            "NH": { a: 15.0, b: 0.025, c: -0.000005, d: 0 },
+            "N": { a: 5.0, b: 0.020, c: -0.000004, d: 0 },
+            "CN": { a: 28.0, b: 0.020, c: -0.000003, d: 0 },
+            "NCO": { a: 35.0, b: 0.025, c: -0.000005, d: 0 },
+            "ACH": { a: 8.5, b: 0.035, c: -0.000009, d: 1.2e-9 },
+            "AC": { a: 5.0, b: 0.028, c: -0.000007, d: 1.0e-9 },
+            "F": { a: 10.0, b: 0.005, c: -0.000001, d: 0 },
+            "Cl": { a: 15.0, b: 0.005, c: -0.000001, d: 0 },
+            "Br": { a: 18.0, b: 0.003, c: -0.000001, d: 0 },
+            "PO4": { a: 45.0, b: 0.030, c: -0.000006, d: 0 }
+        };
+
+        function estimateCpJoback(smiles, mw) {
+            if (!smiles || !mw || mw <= 0) return null;
+            const T = 298.15, smilesUpper = smiles.toUpperCase(), groups = {};
+            const ch3Count = (smilesUpper.match(/CH3/g) || []).length;
+            const ch2Count = (smilesUpper.match(/CH2/g) || []).length;
+            const ohCount = (smilesUpper.match(/OH/g) || []).length;
+            const oCount = (smilesUpper.match(/O(?!H)/g) || []).length - (smilesUpper.match(/C=O/g) || []).length;
+            const coCount = (smilesUpper.match(/C=O/g) || []).length;
+            const ncoCount = (smilesUpper.match(/N=C=O/g) || []).length;
+            const fCount = (smilesUpper.match(/F/g) || []).length;
+            const clCount = (smilesUpper.match(/Cl/g) || []).length;
+            const aromaticC = (smiles.match(/c/g) || []).length;
+            if (ch3Count > 0) groups["CH3"] = ch3Count;
+            if (ch2Count > 0) groups["CH2"] = ch2Count;
+            if (ohCount > 0) groups["OH"] = ohCount;
+            if (oCount > 0) groups["O"] = oCount;
+            if (coCount > 0) groups["CO"] = coCount;
+            if (ncoCount > 0) groups["NCO"] = ncoCount;
+            if (fCount > 0) groups["F"] = fCount;
+            if (clCount > 0) groups["Cl"] = clCount;
+            if (aromaticC > 0) {
+                groups["ACH"] = Math.floor(aromaticC * 0.7);
+                groups["AC"] = aromaticC - groups["ACH"];
+            }
+            let cpMolar = 0;
+            for (const [groupName, count] of Object.entries(groups)) {
+                const group = jobaCkGroups[groupName];
+                if (group) {
+                    const cpGroup = group.a + (group.b * T) + (group.c * T * T) + (group.d * T * T * T);
+                    cpMolar += count * cpGroup;
+                }
+            }
+            const cpLiquid = cpMolar * 0.75;
+            const cpSpecific = cpLiquid / mw;
+            return Math.max(0.5, Math.min(5.0, parseFloat(cpSpecific.toFixed(3))));
+        }
+
+        function addProduct(data = {}) {
+            productCount++;
+            const tbody = document.getElementById('productBody');
+            const row = tbody.insertRow();
+            row.id = `product-${productCount}`;
+            row.innerHTML = `
+                <td><input type="text" class="product-name" value="${data.name || ''}" onchange="lookupComponent(this, 'product', ${productCount})"></td>
+                <td><select class="product-type"><option value="polyol" ${data.type === 'polyol' ? 'selected' : ''}>Polyol</option><option value="chainExtender" ${data.type === 'chainExtender' ? 'selected' : ''}>Chain Extender</option></select></td>
+                <td><input type="number" class="product-weight" step="0.01" value="${data.weight || ''}"></td>
+                <td><input type="number" class="product-mw" step="0.01" value="${data.molecularWeight || ''}"></td>
+                <td><input type="number" class="product-cp" step="0.01" value="${data.specificHeatCapacity || ''}"></td>
+                <td><input type="text" class="product-smiles" placeholder="SMILES" value="${data.smiles || ''}"></td>
+                <td><button class="btn btn-ai" onclick="estimateCpForComponent(${productCount}, 'product')">AI</button></td>
+                <td><button class="btn btn-danger" onclick="removeProduct(${productCount})">×</button></td>
+            `;
+        }
+
+        function removeProduct(id) { document.getElementById(`product-${id}`)?.remove(); }
+
+        function addIsocyanate(data = {}) {
+            isocyanateCount++;
+            const tbody = document.getElementById('isocyanateBody');
+            const row = tbody.insertRow();
+            row.id = `isocyanate-${isocyanateCount}`;
+            row.innerHTML = `
+                <td><input type="text" class="isocyanate-name" value="${data.name || ''}" onchange="lookupComponent(this, 'isocyanate', ${isocyanateCount})"></td>
+                <td><input type="number" class="isocyanate-weight" step="0.01" value="${data.weight || ''}"></td>
+                <td><input type="number" class="isocyanate-mw" step="0.01" value="${data.mw || ''}"></td>
+                <td><input type="number" class="isocyanate-cp" step="0.01" value="${data.specificHeatCapacity || ''}"></td>
+                <td><input type="text" class="isocyanate-smiles" placeholder="SMILES" value="${data.smiles || ''}"></td>
+                <td><button class="btn btn-ai" onclick="estimateCpForComponent(${isocyanateCount}, 'isocyanate')">AI</button></td>
+                <td><button class="btn btn-danger" onclick="removeIsocyanate(${isocyanateCount})">×</button></td>
+            `;
+        }
+
+        function removeIsocyanate(id) { document.getElementById(`isocyanate-${id}`)?.remove(); }
+
+        function addGas(data = {}) {
+            gasCount++;
+            const tbody = document.getElementById('gasBody');
+            const row = tbody.insertRow();
+            row.id = `gas-${gasCount}`;
+            row.innerHTML = `
+                <td><input type="text" class="gas-name" value="${data.name || ''}" onchange="lookupComponent(this, 'gas', ${gasCount})"></td>
+                <td><input type="number" class="gas-weight" step="0.01" value="${data.weight || ''}"></td>
+                <td><input type="number" class="gas-mw" step="0.01" value="${data.mw || ''}"></td>
+                <td><input type="number" class="gas-cp" step="0.01" value="${data.specificHeatCapacity || ''}"></td>
+                <td><input type="text" class="gas-smiles" placeholder="SMILES" value="${data.smiles || ''}"></td>
+                <td><button class="btn btn-ai" onclick="estimateCpForComponent(${gasCount}, 'gas')">AI</button></td>
+                <td><button class="btn btn-danger" onclick="removeGas(${gasCount})">×</button></td>
+            `;
+        }
+
+        function removeGas(id) { document.getElementById(`gas-${id}`)?.remove(); }
+
+        function addOther(data = {}) {
+            otherCount++;
+            const tbody = document.getElementById('otherBody');
+            const row = tbody.insertRow();
+            row.id = `other-${otherCount}`;
+            row.innerHTML = `
+                <td><input type="text" class="other-name" value="${data.name || ''}" onchange="lookupComponent(this, 'other', ${otherCount})"></td>
+                <td><input type="number" class="other-weight" step="0.01" value="${data.weight || ''}"></td>
+                <td><input type="number" class="other-mw" step="0.01" value="${data.mw || ''}"></td>
+                <td><input type="number" class="other-cp" step="0.01" value="${data.specificHeatCapacity || ''}"></td>
+                <td><input type="text" class="other-smiles" placeholder="SMILES" value="${data.smiles || ''}"></td>
+                <td><button class="btn btn-ai" onclick="estimateCpForComponent(${otherCount}, 'other')">AI</button></td>
+                <td><button class="btn btn-danger" onclick="removeOther(${otherCount})">×</button></td>
+            `;
+        }
+
+        function removeOther(id) { document.getElementById(`other-${id}`)?.remove(); }
+
+        function lookupComponent(input, type, id) {
+            const name = input.value.toLowerCase().trim();
+            const component = componentDB[name];
+            if (component) {
+                const row = document.getElementById(`${type}-${id}`);
+                if (row.querySelector(`.${type}-cp`)) row.querySelector(`.${type}-cp`).value = component.cp;
+                if (row.querySelector(`.${type}-mw`)) row.querySelector(`.${type}-mw`).value = component.mw;
+                if (row.querySelector(`.${type}-smiles`)) row.querySelector(`.${type}-smiles`).value = component.smiles;
+            }
+        }
+
+        function estimateCpForComponent(rowId, tableType) {
+            const row = document.getElementById(`${tableType}-${rowId}`);
+            if (!row) return;
+            const smilesInput = row.querySelector(`.${tableType}-smiles`);
+            const mwInput = row.querySelector(`.${tableType}-mw`);
+            const cpInput = row.querySelector(`.${tableType}-cp`);
+            if (!smilesInput || !mwInput || !cpInput) return;
+            const smiles = smilesInput.value.trim();
+            const mw = parseFloat(mwInput.value);
+            if (!smiles) { alert('Please enter SMILES notation'); return; }
+            if (!mw || mw <= 0) { alert('Please enter molecular weight'); return; }
+            const estimatedCp = estimateCpJoback(smiles, mw);
+            if (estimatedCp) {
+                cpInput.value = estimatedCp;
+                alert(`✓ Estimated Cp: ${estimatedCp} J/(g·K)`);
+            } else { alert('Failed to estimate Cp'); }
+        }
+
+        function getProducts() {
+            const rows = document.querySelectorAll('#productBody tr');
+            const products = [];
+            rows.forEach(row => {
+                const name = row.querySelector('.product-name').value;
+                const type = row.querySelector('.product-type').value;
+                const weight = parseFloat(row.querySelector('.product-weight').value) || 0;
+                const molecularWeight = parseFloat(row.querySelector('.product-mw').value) || 0;
+                const specificHeatCapacity = parseFloat(row.querySelector('.product-cp').value) || 0;
+                const smiles = row.querySelector('.product-smiles').value;
+                if (weight > 0 && molecularWeight > 0 && specificHeatCapacity > 0) {
+                    products.push({ name, type, weight, molecularWeight, specificHeatCapacity, smiles });
+                }
+            });
+            return products;
+        }
+
+        function getIsocyanate() {
+            const rows = document.querySelectorAll('#isocyanateBody tr');
+            let isocyanate = null;
+            rows.forEach(row => {
+                const name = row.querySelector('.isocyanate-name').value;
+                const weight = parseFloat(row.querySelector('.isocyanate-weight').value) || 0;
+                const specificHeatCapacity = parseFloat(row.querySelector('.isocyanate-cp').value) || 0;
+                const smiles = row.querySelector('.isocyanate-smiles').value;
+                if (weight > 0 && specificHeatCapacity > 0) {
+                    isocyanate = { name, weight, specificHeatCapacity, smiles };
+                }
+            });
+            return isocyanate;
+        }
+
+        function getGas() {
+            const rows = document.querySelectorAll('#gasBody tr');
+            let gas = null;
+            rows.forEach(row => {
+                const name = row.querySelector('.gas-name').value;
+                const weight = parseFloat(row.querySelector('.gas-weight').value) || 0;
+                const specificHeatCapacity = parseFloat(row.querySelector('.gas-cp').value) || 0;
+                const smiles = row.querySelector('.gas-smiles').value;
+                if (weight > 0 && specificHeatCapacity > 0) {
+                    gas = { name, weight, specificHeatCapacity, smiles };
+                }
+            });
+            return gas;
+        }
+
+        function getOthers() {
+            const rows = document.querySelectorAll('#otherBody tr');
+            const others = [];
+            rows.forEach(row => {
+                const name = row.querySelector('.other-name').value;
+                const weight = parseFloat(row.querySelector('.other-weight').value) || 0;
+                const specificHeatCapacity = parseFloat(row.querySelector('.other-cp').value) || 0;
+                const smiles = row.querySelector('.other-smiles').value;
+                if (weight > 0 && specificHeatCapacity > 0) {
+                    others.push({ name, weight, specificHeatCapacity, smiles });
+                }
+            });
+            return others;
+        }
+
+        function saveFormulation() {
+            const name = document.getElementById('formulationName').value || 'Unnamed';
+            const formulation = {
+                name: name,
+                date: new Date().toISOString(),
+                products: getProducts(),
+                isocyanate: getIsocyanate(),
+                gas: getGas(),
+                others: getOthers()
+            };
+            let saved = JSON.parse(localStorage.getItem('savedFormulations') || '[]');
+            saved.push(formulation);
+            localStorage.setItem('savedFormulations', JSON.stringify(saved));
+            alert(`Saved: ${name}`);
+            loadSavedList();
+        }
+
+        function loadSavedList() {
+            const saved = JSON.parse(localStorage.getItem('savedFormulations') || '[]');
+            const list = document.getElementById('savedList');
+            if (saved.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-muted); padding: 16px; text-align: center;">No saved formulations</p>';
+                return;
+            }
+            list.innerHTML = saved.map((form, index) => `
+                <div style="background: var(--bg); padding: 12px; border-radius: 6px; margin-bottom: 8px; cursor: pointer; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;" onclick="loadFormulation(${index})">
+                    <div>
+                        <div style="font-weight: 600; color: var(--text-primary); font-size: 0.875rem;">${form.name}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">${new Date(form.date).toLocaleString()}</div>
+                    </div>
+                    <button class="btn btn-danger" onclick="event.stopPropagation(); deleteFormulation(${index})">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        function loadFormulation(index) {
+            const saved = JSON.parse(localStorage.getItem('savedFormulations') || '[]');
+            const form = saved[index];
+            if (!form) return;
+            document.getElementById('productBody').innerHTML = '';
+            document.getElementById('isocyanateBody').innerHTML = '';
+            document.getElementById('gasBody').innerHTML = '';
+            document.getElementById('otherBody').innerHTML = '';
+            productCount = 0; isocyanateCount = 0; gasCount = 0; otherCount = 0;
+            document.getElementById('formulationName').value = form.name;
+            form.products.forEach(p => addProduct(p));
+            if (form.isocyanate) addIsocyanate(form.isocyanate);
+            if (form.gas) addGas(form.gas);
+            form.others.forEach(o => addOther(o));
+            document.getElementById('savedFormulations').style.display = 'none';
+            alert(`Loaded: ${form.name}`);
+        }
+
+        function deleteFormulation(index) {
+            if (!confirm('Delete?')) return;
+            let saved = JSON.parse(localStorage.getItem('savedFormulations') || '[]');
+            saved.splice(index, 1);
+            localStorage.setItem('savedFormulations', JSON.stringify(saved));
+            loadSavedList();
+        }
+
+        function toggleSavedFormulations() {
+            const div = document.getElementById('savedFormulations');
+            if (div.style.display === 'none') {
+                div.style.display = 'block';
+                loadSavedList();
+            } else {
+                div.style.display = 'none';
+            }
+        }
+
+        function clearFormulation() {
+            if (!confirm('Clear all?')) return;
+            document.getElementById('productBody').innerHTML = '';
+            document.getElementById('isocyanateBody').innerHTML = '';
+            document.getElementById('gasBody').innerHTML = '';
+            document.getElementById('otherBody').innerHTML = '';
+            productCount = 0; isocyanateCount = 0; gasCount = 0; otherCount = 0;
+            document.getElementById('formulationName').value = '';
+        }
+
+        function calculate() {
+            const products = getProducts();
+            const isocyanate = getIsocyanate();
+            const gas = getGas();
+            const others = getOthers();
+            if (products.length === 0) { alert('Add at least one product'); return; }
+            if (!isocyanate) { alert('Add isocyanate'); return; }
+            const result = performCalculations({ weightTotal: 0, isocyanate, products, gas, others });
+            displayResults(result);
+        }
+
+        function performCalculations({ weightTotal, isocyanate, products, gas, others }) {
+            const calc = { steps: [] };
+            calc.steps.push("// Step 1: Moles of Hydroxyl Groups");
+            let MolesFinal = 0;
+            let weightCp = isocyanate.weight * isocyanate.specificHeatCapacity;
+            if (gas) weightCp += gas.weight * gas.specificHeatCapacity;
+            for (let row of products) {
+                if (row.type === 'polyol' || row.type === 'chainExtender') {
+                    let Moles = row.weight / row.molecularWeight;
+                    MolesFinal += Moles;
+                    calc.steps.push(`${row.name}: ${Moles.toFixed(6)} mol`);
+                }
+                weightCp += row.weight * row.specificHeatCapacity;
+            }
+            for (let other of others) {
+                weightCp += other.weight * other.specificHeatCapacity;
+            }
+            calc.steps.push("");
+            calc.steps.push("// Step 2: Heat Release");
+            const Qtotal = -80000 * MolesFinal;
+            calc.steps.push(`Qtotal = ${Qtotal.toFixed(2)} J`);
+            calc.steps.push("");
+            calc.steps.push("// Step 3: Heat Capacity");
+            let calculatedWeightTotal = isocyanate.weight;
+            if (gas) calculatedWeightTotal += gas.weight;
+            products.forEach(p => { calculatedWeightTotal += p.weight; });
+            others.forEach(o => { calculatedWeightTotal += o.weight; });
+            const Cp = weightCp / calculatedWeightTotal;
+            calc.steps.push(`Cp = ${Cp.toFixed(4)} J/g·K`);
+            calc.steps.push("");
+            calc.steps.push("// Step 4: Temperature Rise");
+            const DeltaT = Math.abs(Qtotal) / (calculatedWeightTotal * Cp);
+            calc.steps.push(`ΔT = ${DeltaT.toFixed(2)}°C`);
+            let riskLevel = 'SAFE';
+            if (DeltaT > 140) riskLevel = 'CRITICAL';
+            else if (DeltaT > 100) riskLevel = 'HIGH';
+            else if (DeltaT > 70) riskLevel = 'MODERATE';
+            return { MolesFinal, weightCp, Qtotal, Cp, weightTotal: calculatedWeightTotal, DeltaT, riskLevel, calc, products, isocyanate, gas, others };
+        }
+
+        function displayResults(r) {
+            const html = `
+                <div class="risk-card risk-${r.riskLevel.toLowerCase()}">
+                    <h3>ΔT = ${r.DeltaT.toFixed(2)}°C</h3>
+                    <p>Risk: ${r.riskLevel}</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-box"><div class="label">Moles</div><div class="value">${r.MolesFinal.toFixed(5)}</div><div class="unit">mol</div></div>
+                    <div class="stat-box"><div class="label">Heat</div><div class="value">${(r.Qtotal/1000).toFixed(2)}</div><div class="unit">kJ</div></div>
+                    <div class="stat-box"><div class="label">Cp</div><div class="value">${r.Cp.toFixed(3)}</div><div class="unit">J/g·K</div></div>
+                    <div class="stat-box"><div class="label">Mass</div><div class="value">${r.weightTotal.toFixed(1)}</div><div class="unit">g</div></div>
+                </div>
+                <h3 class="section-title">Calculation Steps</h3>
+                ${r.calc.steps.map(s => `<div class="calculation-step">${s}</div>`).join('')}
+                <h3 class="section-title">Components</h3>
+                <table class="details-table">
+                    <thead><tr><th>Component</th><th>Type</th><th>Weight</th><th>Cp</th><th>MW</th></tr></thead>
+                    <tbody>
+                        <tr><td>${r.isocyanate.name}</td><td>Isocyanate</td><td>${r.isocyanate.weight.toFixed(2)} g</td><td>${r.isocyanate.specificHeatCapacity.toFixed(2)}</td><td>—</td></tr>
+                        ${r.products.map(p => `<tr><td>${p.name}</td><td>${p.type === 'polyol' ? 'Polyol' : 'Chain Extender'}</td><td>${p.weight.toFixed(2)} g</td><td>${p.specificHeatCapacity.toFixed(2)}</td><td>${p.molecularWeight.toFixed(1)}</td></tr>`).join('')}
+                        ${r.gas ? `<tr><td>${r.gas.name}</td><td>Blowing Agent</td><td>${r.gas.weight.toFixed(2)} g</td><td>${r.gas.specificHeatCapacity.toFixed(2)}</td><td>—</td></tr>` : ''}
+                        ${r.others.map(o => `<tr><td>${o.name}</td><td>Other</td><td>${o.weight.toFixed(2)} g</td><td>${o.specificHeatCapacity.toFixed(2)}</td><td>—</td></tr>`).join('')}
+                    </tbody>
+                </table>
+                <div style="margin-top: 20px;"><button class="btn btn-primary" onclick="window.print()" style="width: 100%;">Print Report</button></div>
+            `;
+            document.getElementById('resultsContent').innerHTML = html;
+        }
+
+        window.onload = function() {
+            console.log('PU Heat Rise Calculator loaded');
+        };
+    </script>
+</body>
+</html>
